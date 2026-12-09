@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>โปรแกรมนับวันและนับเวลา</title>
+<meta name="claude:search" content="เครื่องมือนับวันต่อใบอนุญาตจากวันหมดอายุ และนับระยะเวลาไปราชการด้วยเวลาไทย กรอกวันที่เป็น พ.ศ. เลือกชื่อเดือนภาษาไทย แสดงผลเป็นวัน ชั่วโมง นาที มีธีมสว่างและมืด">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a64;--ac:#1f6f5c;--bd:#dedcd3;--warn:#b4441f;--ok:#1f6f5c;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#161614;--card:#222220;--tx:#f0efe9;--mut:#a3a199;--ac:#5cc4a8;--bd:#3a3a36;--warn:#f08a62;--ok:#5cc4a8;--on:#10211c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#161614;--card:#222220;--tx:#f0efe9;--mut:#a3a199;--ac:#5cc4a8;--bd:#3a3a36;--warn:#f08a62;--ok:#5cc4a8;--on:#10211c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Thai",system-ui,sans-serif;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.35rem;margin:0 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{flex:1;font:inherit;padding:10px 6px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);cursor:pointer}
+.tabs button.on{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:.95rem;margin:0 0 10px;color:var(--mut);font-weight:600}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+.row label{flex:1;font-size:.8rem;color:var(--mut);min-width:0}
+.row label.w{flex:1.7}
+input,select{width:100%;box-sizing:border-box;font:inherit;font-size:1.05rem;padding:9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx)}
+.big{font-size:1.9rem;font-weight:700;margin:2px 0 6px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd)}
+.line:first-of-type{border-top:0}
+.line span:first-child{color:var(--mut)}
+.line b{text-align:right}
+.late{color:var(--warn)}.ok{color:var(--ok)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>โปรแกรมนับวันและนับเวลา</h1>
+<div class="tabs">
+<button id="t1" class="on" type="button">นับวันต่อใบอนุญาต</button>
+<button id="t2" type="button">นับเวลาไปราชการ</button>
+</div>
+
+<section id="p1">
+<div class="card"><h2>วันออก</h2><div class="row">
+<label>วัน<input id="id" type="number" inputmode="numeric" value="13" min="1" max="31"></label>
+<label class="w">เดือน<select id="im"></select></label>
+<label>ปี พ.ศ.<input id="iy" type="number" inputmode="numeric" value="2567"></label>
+</div></div>
+<div class="card"><h2>วันหมดอายุ (คำนวณให้อัตโนมัติ แก้เองได้)</h2><div class="row">
+<label>วัน<input id="ed" type="number" inputmode="numeric" value="12" min="1" max="31"></label>
+<label class="w">เดือน<select id="em"></select></label>
+<label>ปี พ.ศ.<input id="ey" type="number" inputmode="numeric" value="2568"></label>
+</div></div>
+<div class="card"><h2>วันที่ลูกค้ามาต่อ</h2><div class="row">
+<label>วัน<input id="rd" type="number" inputmode="numeric" value="18" min="1" max="31"></label>
+<label class="w">เดือน<select id="rm"></select></label>
+<label>ปี พ.ศ.<input id="ry" type="number" inputmode="numeric" value="2568"></label>
+</div></div>
+<div class="card" id="out1"></div>
+</section>
+
+<section id="p2" class="hide">
+<div class="card"><h2>วันเวลาที่ไป (เวลาไทย)</h2>
+<div class="row">
+<label>วัน<input id="sd" type="number" inputmode="numeric" value="4" min="1" max="31"></label>
+<label class="w">เดือน<select id="sm"></select></label>
+<label>ปี พ.ศ.<input id="sy" type="number" inputmode="numeric" value="2569"></label>
+</div>
+<div class="row">
+<label>เวลา (ชั่วโมง 0-23)<input id="sh" type="number" inputmode="numeric" value="8" min="0" max="23"></label>
+<label>นาที<input id="sn" type="number" inputmode="numeric" value="0" min="0" max="59"></label>
+</div></div>
+<div class="card"><h2>วันเวลาที่กลับ (เวลาไทย)</h2>
+<div class="row">
+<label>วัน<input id="bd" type="number" inputmode="numeric" value="5" min="1" max="31"></label>
+<label class="w">เดือน<select id="bm"></select></label>
+<label>ปี พ.ศ.<input id="by" type="number" inputmode="numeric" value="2569"></label>
+</div>
+<div class="row">
+<label>เวลา (ชั่วโมง 0-23)<input id="bh" type="number" inputmode="numeric" value="18" min="0" max="23"></label>
+<label>นาที<input id="bn" type="number" inputmode="numeric" value="30" min="0" max="59"></label>
+</div></div>
+<div class="card" id="out2"></div>
+</section>
+</main>
+<script>
+var M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'],D=864e5;
+var defs={im:9,em:9,rm:11,sm:11,bm:11};
+Object.keys(defs).forEach(function(id){var s=document.getElementById(id);M.forEach(function(n,i){var o=document.createElement('option');o.value=i+1;o.textContent=n;s.appendChild(o)});s.value=defs[id]});
+function g(i){return +document.getElementById(i).value}
+function set(i,v){document.getElementById(i).value=v}
+function mk(d,m,y){return Date.UTC(y-543,m-1,d)}
+function fmt(t){var x=new Date(t);return x.getUTCDate()+' '+M[x.getUTCMonth()]+' '+(x.getUTCFullYear()+543)}
+function ay(t,n){var x=new Date(t);return Date.UTC(x.getUTCFullYear()+n,x.getUTCMonth(),x.getUTCDate())}
+function df(a,b){return Math.round((a-b)/D)}
+function pad(n){return (n<10?'0':'')+n}
+function line(a,b){return '<div class="line"><span>'+a+'</span><b>'+b+'</b></div>'}
+
+function calc1(){
+  var out=document.getElementById('out1');
+  var iss=mk(g('id'),g('im'),g('iy')),exp=mk(g('ed'),g('em'),g('ey')),ren=mk(g('rd'),g('rm'),g('ry'));
+  if(isNaN(iss)||isNaN(exp)||isNaN(ren)){out.innerHTML='กรอกวันที่ให้ครบ';return}
+  var d=df(ren,exp),head;
+  if(d>0)head='<div class="big late">เลยกำหนด '+d+' วัน</div>';
+  else if(d===0)head='<div class="big ok">ครบกำหนดวันนี้พอดี</div>';
+  else head='<div class="big ok">ยังเหลืออีก '+(-d)+' วัน</div>';
+  out.innerHTML=head+
+  line('วันหมดอายุเดิม',fmt(exp))+
+  line('นับจากวันหมดอายุ ('+fmt(exp)+') ถึงวันที่มาต่อ',d+' วัน')+
+  line('แบบ A: นับต่อจากวันหมดอายุเดิม เริ่ม',fmt(exp+D))+
+  line('แบบ A: หมดอายุ',fmt(ay(exp,1)))+
+  line('แบบ B: นับใหม่จากวันที่มาต่อ เริ่ม',fmt(ren))+
+  line('แบบ B: หมดอายุ',fmt(ay(ren,1)-D));
+}
+function fillExp(){
+  var iss=mk(g('id'),g('im'),g('iy'));if(isNaN(iss))return;
+  var x=new Date(ay(iss,1)-D);set('ed',x.getUTCDate());set('em',x.getUTCMonth()+1);set('ey',x.getUTCFullYear()+543);
+}
+
+function tm(p){return Date.UTC(g(p+'y')-543,g(p+'m')-1,g(p+'d'),g(p+'h'),g(p+'n'))}
+function ft(p){return g(p+'d')+' '+M[g(p+'m')-1]+' '+g(p+'y')+' เวลา '+pad(g(p+'h'))+'.'+pad(g(p+'n'))+' น.'}
+function calc2(){
+  var out=document.getElementById('out2');
+  var a=tm('s'),b=tm('b');
+  if(isNaN(a)||isNaN(b)){out.innerHTML='กรอกวันเวลาให้ครบ';return}
+  if(b<a){out.innerHTML='<div class="big late">เวลากลับมาก่อนเวลาไป</div>ตรวจสอบวันเวลาอีกครั้ง';return}
+  var mins=Math.round((b-a)/6e4),days=Math.floor(mins/1440),hr=Math.floor(mins%1440/60),mi=mins%60;
+  var parts=[];if(days)parts.push(days+' วัน');if(hr)parts.push(hr+' ชั่วโมง');if(mi)parts.push(mi+' นาที');
+  var tot=Math.round(mins/60*100)/100;
+  out.innerHTML='<div class="big ok">'+(parts.join(' ')||'0 นาที')+'</div>'+
+  line('ไป',ft('s'))+line('กลับ',ft('b'))+
+  line('รวมเป็นชั่วโมง',tot+' ชั่วโมง')+
+  line('รวมเป็นนาที',mins.toLocaleString('th-TH')+' นาที')+
+  line('จำนวนวันที่คาบเกี่ยว (ตามปฏิทิน)',(df(Date.UTC(new Date(b).getUTCFullYear(),new Date(b).getUTCMonth(),new Date(b).getUTCDate()),Date.UTC(new Date(a).getUTCFullYear(),new Date(a).getUTCMonth(),new Date(a).getUTCDate()))+1)+' วัน');
+}
+
+['input','change'].forEach(function(ev){
+  document.querySelectorAll('input,select').forEach(function(e){e.addEventListener(ev,function(){
+    if(['id','im','iy'].indexOf(e.id)>-1)fillExp();
+    calc1();calc2();
+  })});
+});
+function tab(n){
+  document.getElementById('p1').className=n===1?'':'hide';
+  document.getElementById('p2').className=n===2?'':'hide';
+  document.getElementById('t1').className=n===1?'on':'';
+  document.getElementById('t2').className=n===2?'on':'';
+}
+document.getElementById('t1').onclick=function(){tab(1)};
+document.getElementById('t2').onclick=function(){tab(2)};
+calc1();calc2();
+</script>
+</body>
+</html>
